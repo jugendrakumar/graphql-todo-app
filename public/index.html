@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>GraphQL Todo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+        textarea, input {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+        }
+        button {
+            margin-right: 0.5rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 1rem;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>GraphQL Todo API</h1>
+
+    <textarea id="query" rows="12" cols="70">query {
+  todos {
+    id
+    text
+    completed
+  }
+}</textarea>
+
+    <br>
+    <button onclick="runQuery()">Run Query</button>
+
+    <h2>Add Todo</h2>
+    <input id="todoText" type="text" placeholder="New todo item" value="Write tests" />
+    <button onclick="addTodo()">Add Todo</button>
+
+    <h2>Response</h2>
+    <pre id="result"></pre>
+
+    <script>
+        async function requestGraphQL(query) {
+            const response = await fetch("/graphql", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ query })
+            });
+
+            return response.json();
+        }
+
+        async function runQuery() {
+            const query = document.getElementById("query").value;
+            const result = await requestGraphQL(query);
+            document.getElementById("result").textContent = JSON.stringify(result, null, 2);
+        }
+
+        async function addTodo() {
+            const text = document.getElementById("todoText").value.trim();
+            if (!text) {
+                document.getElementById("result").textContent = "Todo text is required.";
+                return;
+            }
+
+            const result = await requestGraphQL(`mutation {
+                addTodo(text: "${text.replace(/"/g, '\\"')}") {
+                    id
+                    text
+                    completed
+                }
+            }`);
+
+            document.getElementById("result").textContent = JSON.stringify(result, null, 2);
+            await runQuery();
+        }
+    </script>
+</body>
+</html>
