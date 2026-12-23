@@ -192,7 +192,7 @@ function App() {
       </section>
 
       <section className="panel form-panel">
-        <h2>Add Todo</h2>
+        <h2>Add Todos</h2>
         <form onSubmit={handleSubmit} className="todo-form">
           <label>
             <span>Title</span>
